@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="/favicon.png">
 <style>
 :root {
   --sky: #2f86d6;
@@ -134,6 +135,20 @@ footer p { margin: 0 0 0.4rem; max-width: 38rem; }
 .contact-card p:last-child { margin-bottom: 0; }
 .contact-card .hint { color: var(--muted); font-size: 0.95rem; }
 .contact-list { padding: 1rem 0 3rem; }
+
+.contact-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem; margin: 0 0 0.6rem; }
+.contact-row p { margin: 0; }
+.copy-btn {
+  font: inherit; font-size: 0.82rem; font-weight: 800;
+  padding: 0.2rem 0.65rem; border-radius: 0.45rem; cursor: pointer;
+  color: #fff; text-shadow: 0 1px 1px rgba(30,60,0,0.45);
+  background: linear-gradient(rgba(255,255,255,0.4), rgba(255,255,255,0) 52%), linear-gradient(#97d340, #5d981b);
+  border: 1px solid var(--lime-dark);
+  box-shadow: 0 1px 2px rgba(30,60,0,0.25), inset 0 1px 0 rgba(255,255,255,0.45);
+}
+.copy-btn:hover { filter: brightness(1.06); }
+.copy-btn:active { box-shadow: inset 0 2px 3px rgba(30,60,0,0.35); }
+.copy-btn:focus-visible { outline: 3px solid #f7b733; outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -144,28 +159,42 @@ footer p { margin: 0 0 0.4rem; max-width: 38rem; }
       <a class="logo" href="../index.html">glueglop</a>
       <span class="beta">beta</span>
     </div>
-    <nav aria-label="Main"><a href="../index.html#projects">projects</a><a class="nav-btn" href="index.html" aria-current="page">contact</a></nav>
+    <nav aria-label="Main"><a href="../index.html#projects">projects</a><a href="../blog/index.html">blog</a><a class="nav-btn" href="index.html" aria-current="page">contact</a></nav>
   </div>
 </header>
 
 <main class="wrap">
   <section class="intro">
     <h1>contact</h1>
-    <p>got a question about a project, or just wanna say hi? here's where to find me.</p>
+    <p>got a question about a project, or just wanna say hi?</p>
   </section>
 
   <section class="contact-list" aria-label="Ways to reach me">
     <article class="card contact-card">
       <h2>email</h2>
-      <p><a id="email" href="#">click to reveal</a></p>
-      <noscript><p>glueglop [at] protonmail [dot] com</p></noscript>
-      <p class="hint">questions about my projects, collabs, or anything else you wanna talk about.</p>
+      <div class="contact-row">
+        <p><a id="email" href="#">glueglop [at] protonmail [dot] com</a></p>
+        <button class="copy-btn" type="button" data-copy="email">copy</button>
+      </div>
+      <p class="hint">click to reveal.</p>
+    </article>
+
+    <article class="card contact-card">
+      <h2>discord</h2>
+      <div class="contact-row">
+        <p><a href="https://discord.com/users/1253032661182844930" target="_blank" rel="noopener noreferrer">glueglop</a></p>
+        <button class="copy-btn" type="button" data-copy="discord">copy</button>
+      </div>
+      <p class="hint">fastest way to reach me.</p>
     </article>
 
     <article class="card contact-card">
       <h2>github</h2>
-      <p><a href="https://github.com/glueglop">github.com/glueglop</a></p>
-      <p class="hint">found a bug or have a question about a specific project? open an issue on that repo.</p>
+      <div class="contact-row">
+        <p><a href="https://github.com/glueglop">github.com/glueglop</a></p>
+        <button class="copy-btn" type="button" data-copy="github">copy</button>
+      </div>
+      <p class="hint">found a bug? open an issue on that repo.</p>
     </article>
   </section>
 </main>
@@ -177,13 +206,51 @@ footer p { margin: 0 0 0.4rem; max-width: 38rem; }
 </footer>
 
 <script>
-  // email is put together here so it isn't sitting in the page source for scrapers
-  var user = "glueglop";
-  var domain = "protonmail.com";
-  var addr = user + "@" + domain;
+  function getEmail() {
+    var user = "glueglop";
+    var domain = "protonmail" + ".com";
+    return user + "@" + domain;
+  }
+
   var link = document.getElementById("email");
-  link.href = "mailto:" + addr;
-  link.textContent = addr;
+  var revealed = false;
+  link.addEventListener("click", function (e) {
+    if (!revealed) {
+      e.preventDefault();
+      var addr = getEmail();
+      link.href = "mailto:" + addr;
+      link.textContent = addr;
+      revealed = true;
+    }
+  });
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    return Promise.resolve();
+  }
+
+  document.querySelectorAll(".copy-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var kind = btn.getAttribute("data-copy");
+      var text = kind === "email" ? getEmail()
+               : kind === "discord" ? "glueglop"
+               : "https://github.com/glueglop";
+      copyText(text).then(function () {
+        btn.textContent = "copied!";
+        setTimeout(function () { btn.textContent = "copy"; }, 1500);
+      });
+    });
+  });
 </script>
 
 </body>
